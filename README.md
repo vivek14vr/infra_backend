@@ -17,6 +17,8 @@ The API listens on `http://localhost:3101` by default.
 - `GET /api/projects?q=&location=&limit=`
 - `GET /api/projects/:slug`
 - `POST /api/enquiries`
+- `GET /api/enquiries` (admin)
+- `PATCH /api/enquiries/:id` (admin)
 - `GET /api/employees/tree`
 - `GET /api/employees`
 - `POST /api/employees`
@@ -26,6 +28,8 @@ The API listens on `http://localhost:3101` by default.
 MongoDB is the source of truth. Redis only caches public project reads and can be unavailable without making read requests fail. Cache entries expire automatically and are refreshed from MongoDB.
 
 Employee endpoints support the admin team tree. Each employee can have a department, role, status and `managerId`; the API rejects self-reporting and circular reporting chains, and prevents deleting an employee with direct reports. Local development permits these endpoints without a key. Production requires `ADMIN_API_KEY` and the `x-admin-api-key` header until the full authentication and role system is added.
+
+Enquiry admin endpoints power the lead inbox. Leads can be searched and filtered by status or owner, assigned to active employees, unassigned, and moved through the `new`, `contacted`, `qualified` and `closed` workflow. They use the same admin key guard as employee management.
 
 ## Docker services
 

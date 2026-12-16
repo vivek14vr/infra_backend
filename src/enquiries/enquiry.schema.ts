@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { HydratedDocument } from "mongoose";
+import { HydratedDocument, Schema as MongooseSchema, Types } from "mongoose";
 
 export type EnquiryDocument = HydratedDocument<Enquiry>;
 
@@ -25,6 +25,12 @@ export class Enquiry {
 
   @Prop({ enum: ["new", "contacted", "qualified", "closed"], default: "new", index: true })
   status: "new" | "contacted" | "qualified" | "closed";
+
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: "Employee", default: null, index: true })
+  assignedEmployeeId: Types.ObjectId | null;
+
+  @Prop({ type: Date, default: null })
+  assignedAt?: Date | null;
 }
 
 export const EnquirySchema = SchemaFactory.createForClass(Enquiry);
