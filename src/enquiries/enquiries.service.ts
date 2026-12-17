@@ -1,8 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { FilterQuery, Model, Types } from "mongoose";
 
 import { Employee } from "../employees/employee.schema";
+import { AuthenticatedUser } from "../auth/auth.types";
 import { CreateEnquiryDto } from "./create-enquiry.dto";
 import { Enquiry, EnquiryDocument } from "./enquiry.schema";
 import { UpdateEnquiryDto } from "./update-enquiry.dto";
@@ -41,13 +42,17 @@ export class EnquiriesService {
     };
   }
 
-  async findAll(filters: LeadFilters = {}) {
+  async findAll(filters: LeadFilters = {}, user: AuthenticatedUser) {
     const query: FilterQuery<Enquiry> = {};
+    if (user.role === "employee") {
+      if (!user.employeeId) throw new ForbiddenException("Your account is not linked to an employee record.");
+      query.assignedEmployeeId = new Types.ObjectId(user.employeeId);
+    }
     if (filters.status && ["new", "contacted", "qualified", "closed"].includes(filters.status)) {
       query.status = filters.status as EnquiryStatus;
     }
-    if (filters.assignedEmployeeId === "unassigned") query.assignedEmployeeId = null;
-    else if (filters.assignedEmployeeId) {
+    if (user.role === "admin" && filters.assignedEmployeeId === "unassigned") query.assignedEmployeeId = null;
+    else if (user.role === "admin" && filters.assignedEmployeeId) {
       this.assertValidId(filters.assignedEmployeeId, "employee");
       query.assignedEmployeeId = new Types.ObjectId(filters.assignedEmployeeId);
     }
@@ -64,18 +69,23 @@ export class EnquiriesService {
     return { data: leads.map((lead) => this.toPublicLead(lead)), meta: { count: leads.length, total } };
   }
 
-  async update(id: string, input: UpdateEnquiryDto) {
+  async update(id: string, input: UpdateEnquiryDto, user: AuthenticatedUser) {
     this.assertValidId(id, "lead");
     const existing = await this.enquiryModel.findById(id).lean<EnquiryRecord>();
     if (!existing) throw new NotFoundException("Lead not found");
 
+    if (user.role === "employee") {
+      if (!user.employeeId || existing.assignedEmployeeId?.toString() !== user.employeeId) {
+        throw new ForbiddenException("You can only update leads assigned to you.");
+      }
+      if (input.assignedEmployeeId !== undefined) {
+        throw new ForbiddenException("Only an admin can assign lead ownership.");
+      }
+    }
+
     const updates: Record<string, unknown> = {};
     if (input.status !== undefined) updates.status = input.status;
-    if (input.name !== undefined) updates.name = input.name.trim();
-    if (input.email !== undefined) updates.email = input.email.trim().toLowerCase();
-    if (input.phone !== undefined) updates.phone = input.phone.trim();
-    if (input.message !== undefined) updates.message = input.message.trim();
-    if (input.assignedEmployeeId !== undefined) {
+    if (user.role === "admin" && input.assignedEmployeeId !== undefined) {
       const employeeId = await this.resolveAssignee(input.assignedEmployeeId);
       updates.assignedEmployeeId = employeeId;
       updates.assignedAt = employeeId ? new Date() : null;

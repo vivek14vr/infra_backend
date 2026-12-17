@@ -33,4 +33,10 @@ export class CreateEmployeeDto {
   @IsOptional()
   @IsIn(["active", "inactive"])
   status?: "active" | "inactive";
+
+  @IsOptional()
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  loginPassword?: string;
 }

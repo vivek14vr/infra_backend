@@ -8,6 +8,8 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "seed:demo": "ts-node src/scripts/seed-demo.ts",
+    "seed:leads": "ts-node src/scripts/seed-leads.ts",
+    "seed:admin": "ts-node src/scripts/seed-admin.ts",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {

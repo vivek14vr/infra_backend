@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { MongooseModule } from "@nestjs/mongoose";
 
 import { RedisCacheModule } from "./common/cache/redis-cache.module";
+import { AuthModule } from "./auth/auth.module";
 import { EnquiriesModule } from "./enquiries/enquiries.module";
 import { EmployeesModule } from "./employees/employees.module";
 import { HealthModule } from "./health/health.module";
@@ -22,6 +23,7 @@ import { ProjectsModule } from "./projects/projects.module";
       }),
     }),
     RedisCacheModule,
+    AuthModule,
     HealthModule,
     ProjectsModule,
     EnquiriesModule,

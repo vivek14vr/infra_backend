@@ -19,7 +19,7 @@ async function bootstrap(): Promise<void> {
   app.enableCors({
     origin: frontendUrl.split(",").map((origin) => origin.trim()),
     credentials: true,
-    allowedHeaders: ["Content-Type", "x-admin-api-key"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   });
   app.setGlobalPrefix("api", { exclude: ["health"] });
   app.useGlobalPipes(

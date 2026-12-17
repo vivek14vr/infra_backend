@@ -1,12 +1,15 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
 
-import { AdminApiKeyGuard } from "../common/guards/admin-api-key.guard";
+import { AccessTokenGuard } from "../auth/access-token.guard";
+import { Roles } from "../auth/auth.decorators";
+import { RolesGuard } from "../auth/roles.guard";
 import { CreateEmployeeDto } from "./create-employee.dto";
 import { EmployeesService } from "./employees.service";
 import { UpdateEmployeeDto } from "./update-employee.dto";
 
 @Controller("employees")
-@UseGuards(AdminApiKeyGuard)
+@UseGuards(AccessTokenGuard, RolesGuard)
+@Roles("admin")
 export class EmployeesController {
   constructor(private readonly employeesService: EmployeesService) {}
 
